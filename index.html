@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THIRUVANANDHAN | Cybersecurity Portfolio</title>
+<style>
+:root {
+  --blue: #1a73e8;
+  --blue-light: #4da3ff;
+  --blue-dark: #0d5abf;
+  --cyan: #0077cc;
+  --green: #00aa55;
+  --amber: #e08800;
+  --red: #cc1133;
+  --purple: #7722cc;
+  --white: #ffffff;
+  --dim: rgba(10,40,90,0.65);
+  --text: #0a2040;
+  --ease: cubic-bezier(0.16,1,0.3,1);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{width:100%;height:100%;overflow:hidden;font-family:'Segoe UI',system-ui,sans-serif;background:#daeeff;color:var(--text);}
+#bg-canvas{position:fixed;inset:0;z-index:0;pointer-events:none;}
+#scroll-root{position:fixed;inset:0;z-index:1;overflow-y:scroll;scroll-snap-type:y mandatory;scroll-behavior:smooth;}
+#scroll-root::-webkit-scrollbar{display:none;}
+.scene{position:relative;width:100%;height:100vh;scroll-snap-align:start;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+.scene::before{content:'';position:absolute;inset:0;z-index:0;}
+.scene-0::before{background:linear-gradient(135deg,#b8d9ff 0%,#daeeff 40%,#f0f8ff 100%);}
+.scene-1::before{background:linear-gradient(135deg,#e8f4ff 0%,#d0e8ff 50%,#f5fbff 100%);}
+.scene-2::before{background:linear-gradient(135deg,#d5edff 0%,#eef7ff 50%,#fff 100%);}
+.scene-3::before{background:linear-gradient(135deg,#fff8e1 0%,#e8f4ff 50%,#fff 100%);}
+.scene-4::before{background:linear-gradient(135deg,#e0f2ff 0%,#f0f8ff 50%,#fff 100%);}
+.scene-5::before{background:linear-gradient(135deg,#e5fff2 0%,#d8f0ff 50%,#fff 100%);}
+.scene-6::before{background:linear-gradient(135deg,#f0e8ff 0%,#daeeff 50%,#fff 100%);}
+.scene-7::before{background:linear-gradient(135deg,#d0e8ff 0%,#eef7ff 50%,#fff 100%);}
+.scene-8::before{background:linear-gradient(135deg,#e8f4ff 0%,#f5fff8 50%,#fff 100%);}
+.scene-9::before{background:linear-gradient(135deg,#ffe8ec 0%,#e8f4ff 50%,#fff 100%);}
+.scene-google::before{background:linear-gradient(135deg,#c8e0ff 0%,#e8f4ff 40%,#fff 100%);}
+
+/* SHOOTING STARS */
+.shooting-star{position:fixed;top:8%;left:-20%;width:260px;height:2px;background:linear-gradient(90deg,rgba(26,115,232,0.85),rgba(100,180,255,0.4),transparent);transform:rotate(20deg);animation:shoot 6s linear infinite;opacity:0;z-index:9999;pointer-events:none;border-radius:2px;}
+.s2{top:22%;animation-delay:1.8s;width:180px;}
+.s3{top:50%;animation-delay:3.5s;width:220px;}
+.s4{top:70%;animation-delay:5s;width:140px;}
+.s5{top:38%;animation-delay:2.3s;width:200px;}
+@keyframes shoot{0%{transform:translateX(0) translateY(0) rotate(20deg);opacity:0;}8%{opacity:0.9;}90%{opacity:0.4;}100%{transform:translateX(2000px) translateY(440px) rotate(20deg);opacity:0;}}
+
+/* REVEALS */
+.reveal{opacity:0;transform:translateY(40px);transition:opacity 0.9s var(--ease),transform 0.9s var(--ease);}
+.reveal.in{opacity:1;transform:translateY(0);}
+.reveal-left{opacity:0;transform:translateX(-50px);transition:opacity 0.9s var(--ease),transform 0.9s var(--ease);}
+.reveal-left.in{opacity:1;transform:translateX(0);}
+.reveal-right{opacity:0;transform:translateX(50px);transition:opacity 0.9s var(--ease),transform 0.9s var(--ease);}
+.reveal-right.in{opacity:1;transform:translateX(0);}
+
+/* NAV DOTS */
+#nav-dots{position:fixed;right:24px;top:50%;transform:translateY(-50%);z-index:1000;display:flex;flex-direction:column;gap:10px;}
+.dot{width:9px;height:9px;border-radius:50%;background:rgba(26,115,232,0.2);cursor:pointer;transition:all 0.35s var(--ease);border:1.5px solid rgba(26,115,232,0.35);}
+.dot.active{background:var(--blue);border-color:var(--blue);transform:scale(1.5);box-shadow:0 0 10px rgba(26,115,232,0.5);}
+.dot:hover{background:rgba(26,115,232,0.5);}
+
+/* TOP BAR */
+#topbar{position:fixed;top:0;left:0;right:0;z-index:999;padding:14px 32px;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(180deg,rgba(255,255,255,0.92) 0%,transparent 100%);backdrop-filter:blur(8px);border-bottom:1px solid rgba(26,115,232,0.1);}
+#topbar .logo{font-size:0.72rem;font-weight:900;letter-spacing:3px;color:var(--blue);text-transform:uppercase;}
+#topbar .status{font-size:0.68rem;font-weight:700;color:var(--green);letter-spacing:1px;display:flex;align-items:center;gap:6px;}
+#topbar .status::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block;animation:blink 2s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+
+/* MUSIC PLAYER */
+#music-player{position:fixed;bottom:20px;right:20px;z-index:1100;background:rgba(255,255,255,0.93);backdrop-filter:blur(12px);border:1.5px solid rgba(26,115,232,0.25);border-radius:40px;padding:8px 18px;display:flex;align-items:center;gap:12px;box-shadow:0 4px 20px rgba(26,115,232,0.18);}
+#music-btn{width:36px;height:36px;border-radius:50%;border:none;background:var(--blue);color:#fff;font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.3s;}
+#music-btn:hover{background:#0d5abf;transform:scale(1.1);}
+.music-info{display:flex;flex-direction:column;gap:4px;}
+.music-label{font-size:0.6rem;font-weight:900;letter-spacing:1.5px;color:var(--blue);text-transform:uppercase;}
+.music-wave{display:flex;gap:3px;align-items:center;}
+.music-wave span{width:3px;background:var(--blue);border-radius:2px;opacity:0.6;animation:wv 1.1s ease-in-out infinite;}
+.music-wave span:nth-child(1){height:8px;animation-delay:0s;}
+.music-wave span:nth-child(2){height:14px;animation-delay:0.15s;}
+.music-wave span:nth-child(3){height:10px;animation-delay:0.3s;}
+.music-wave span:nth-child(4){height:16px;animation-delay:0.1s;}
+.music-wave span:nth-child(5){height:7px;animation-delay:0.25s;}
+.music-wave.paused span{animation-play-state:paused;opacity:0.2;}
+@keyframes wv{0%,100%{transform:scaleY(0.5)}50%{transform:scaleY(1)}}
+
+/* SCROLL HINT */
+#scroll-hint{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);z-index:999;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:0.62rem;letter-spacing:2px;color:rgba(26,115,232,0.5);animation:fadeHint 3s ease forwards;}
+@keyframes fadeHint{0%,60%{opacity:1}100%{opacity:0}}
+.scroll-arrow{width:20px;height:20px;border-right:2px solid rgba(26,115,232,0.4);border-bottom:2px solid rgba(26,115,232,0.4);transform:rotate(45deg);animation:bounce 1.5s infinite;}
+@keyframes bounce{0%,100%{transform:rotate(45deg) translateY(0)}50%{transform:rotate(45deg) translateY(5px)}}
+
+/* SCENE CONTENT */
+.scene-content{position:relative;z-index:2;width:90%;max-width:1200px;padding:40px 48px;background:rgba(255,255,255,0.82);backdrop-filter:blur(12px);border-radius:20px;border:1px solid rgba(26,115,232,0.14);box-shadow:0 12px 40px rgba(26,115,232,0.1);display:flex;flex-direction:column;justify-content:center;height:88vh;overflow-y:auto;}
+.scene-content::-webkit-scrollbar{width:4px;}
+.scene-content::-webkit-scrollbar-thumb{background:rgba(26,115,232,0.2);border-radius:99px;}
+
+/* SECTION TAG */
+.section-tag{font-size:0.62rem;font-weight:900;letter-spacing:4px;text-transform:uppercase;color:var(--blue);margin-bottom:10px;display:flex;align-items:center;gap:10px;}
+.section-tag::before{content:'';width:30px;height:1px;background:var(--blue);}
+
+/* HERO */
+.hero-name{font-size:clamp(2.4rem,5vw,4.5rem);font-weight:900;line-height:1.05;letter-spacing:-1px;background:linear-gradient(135deg,#0a2040 0%,#1a73e8 60%,#4da3ff 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:8px;}
+.hero-sub{font-size:clamp(0.85rem,1.5vw,1.1rem);font-weight:500;color:var(--dim);letter-spacing:0.3px;margin-bottom:32px;max-width:540px;line-height:1.6;}
+.hero-stats{display:flex;gap:40px;flex-wrap:wrap;margin-bottom:36px;}
+.hstat{text-align:center;}
+.hstat-val{font-size:clamp(1.6rem,3vw,2.4rem);font-weight:900;color:var(--blue);display:block;line-height:1;}
+.hstat-lbl{font-size:0.62rem;letter-spacing:2px;color:var(--dim);text-transform:uppercase;margin-top:4px;}
+.hero-chips{display:flex;flex-wrap:wrap;gap:8px;}
+.chip{background:rgba(26,115,232,0.07);border:1px solid rgba(26,115,232,0.18);border-radius:20px;padding:6px 14px;font-size:0.72rem;font-weight:700;color:var(--text);}
+.chip.c{color:var(--blue);border-color:rgba(26,115,232,0.3);background:rgba(26,115,232,0.08);}
+.chip.g{color:var(--green);border-color:rgba(0,170,85,0.25);background:rgba(0,170,85,0.07);}
+.chip.a{color:var(--amber);border-color:rgba(224,136,0,0.25);background:rgba(224,136,0,0.07);}
+.hero-layout{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;}
+.hdivider{width:40px;height:2px;background:var(--blue);margin:14px 0;}
+
+/* SKILLS */
+.skills-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start;}
+.sbar-row{margin-bottom:14px;}
+.sbar-label{display:flex;justify-content:space-between;font-size:0.8rem;font-weight:700;color:var(--text);margin-bottom:6px;}
+.sbar-pct{color:var(--blue);}
+.sbar-track{height:6px;background:rgba(26,115,232,0.1);border-radius:99px;overflow:hidden;}
+.sbar-fill{height:100%;border-radius:99px;width:0;transition:width 1.4s var(--ease) 0.3s;}
+.sbar-fill.b{background:linear-gradient(90deg,#1a73e8,#4da3ff);}
+.sbar-fill.g{background:linear-gradient(90deg,#00aa55,#00cc70);}
+.sbar-fill.p{background:linear-gradient(90deg,#7722cc,#9955ee);}
+.sbar-fill.a{background:linear-gradient(90deg,#e08800,#ffb800);}
+
+/* CAREER TIMELINE */
+.timeline-horiz{display:flex;gap:0;position:relative;padding:20px 0 40px;overflow-x:auto;}
+.timeline-horiz::-webkit-scrollbar{height:3px;}
+.timeline-horiz::-webkit-scrollbar-thumb{background:rgba(26,115,232,0.3);border-radius:99px;}
+.timeline-horiz::before{content:'';position:absolute;left:0;right:0;top:calc(50px + 20px);height:2px;background:linear-gradient(90deg,#00aa55,#1a73e8,#4da3ff,#7722cc);z-index:0;}
+.tl-node{flex:1;min-width:180px;max-width:220px;position:relative;padding:0 16px;z-index:1;}
+.tl-dot-h{width:14px;height:14px;border-radius:50%;border:2.5px solid currentColor;background:#fff;margin:43px auto 12px;position:relative;z-index:1;box-shadow:0 0 10px currentColor;}
+.tl-year-h{font-size:0.6rem;font-weight:900;text-transform:uppercase;letter-spacing:1.5px;text-align:center;margin-bottom:8px;color:var(--dim);}
+.tl-title-h{font-size:0.78rem;font-weight:800;color:var(--text);text-align:center;margin-bottom:5px;line-height:1.3;}
+.tl-body-h{font-size:0.68rem;color:var(--dim);text-align:center;line-height:1.45;}
+.tl-salary{font-size:0.63rem;font-weight:800;color:var(--green);text-align:center;margin-top:6px;}
+.cert-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px;}
+.cert-pill{background:rgba(26,115,232,0.05);border:1px solid rgba(26,115,232,0.15);border-radius:8px;padding:10px 16px;font-size:0.72rem;font-weight:700;color:var(--text);}
+.cert-pill.done{border-color:rgba(0,170,85,0.3);color:var(--green);}
+.cert-pill.next{border-color:rgba(224,136,0,0.3);color:var(--amber);}
+.cert-pill.future{border-color:rgba(119,34,204,0.3);color:var(--purple);}
+.cert-pill .c-label{font-size:0.55rem;opacity:0.6;display:block;margin-bottom:2px;letter-spacing:1px;}
+
+/* AWARDS */
+.awards-layout{display:grid;grid-template-columns:1fr 1fr;gap:32px;}
+.award-big{background:linear-gradient(135deg,rgba(255,184,0,0.06),rgba(255,184,0,0.01));border:1px solid rgba(224,136,0,0.2);border-radius:16px;padding:24px;position:relative;overflow:hidden;}
+.award-big::before{content:attr(data-icon);position:absolute;right:16px;top:10px;font-size:3.5rem;opacity:0.1;}
+.award-big .a-label{font-size:0.58rem;letter-spacing:3px;text-transform:uppercase;color:var(--amber);margin-bottom:8px;}
+.award-big h3{font-size:1.0rem;font-weight:800;margin-bottom:4px;color:var(--text);}
+.award-big .a-sub{font-size:0.72rem;color:var(--dim);margin-bottom:10px;}
+.award-big p{font-size:0.78rem;color:rgba(10,40,90,0.65);line-height:1.55;}
+.award-big.blue{background:linear-gradient(135deg,rgba(26,115,232,0.08),rgba(26,115,232,0.01));border-color:rgba(26,115,232,0.22);}
+.award-big.blue .a-label{color:var(--blue);}
+.award-big.green{background:linear-gradient(135deg,rgba(0,170,85,0.07),rgba(0,170,85,0.01));border-color:rgba(0,170,85,0.2);}
+.award-big.green .a-label{color:var(--green);}
+.award-big.purple{background:linear-gradient(135deg,rgba(119,34,204,0.08),rgba(119,34,204,0.01));border-color:rgba(119,34,204,0.2);}
+.award-big.purple .a-label{color:var(--purple);}
+
+/* FYP */
+.fyp-layout{display:grid;grid-template-columns:1.1fr 0.9fr;gap:48px;}
+.fyp-left h2{font-size:clamp(1.3rem,2.5vw,2rem);font-weight:900;line-height:1.2;margin-bottom:14px;color:var(--text);}
+.fyp-left p{font-size:0.82rem;color:var(--dim);line-height:1.65;margin-bottom:18px;}
+.tool-row{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:20px;}
+.tbadge{background:rgba(26,115,232,0.08);border:1px solid rgba(26,115,232,0.2);color:var(--blue);font-size:0.67rem;font-weight:700;padding:4px 11px;border-radius:20px;}
+.method-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.mcard{background:rgba(26,115,232,0.04);border:1px solid rgba(26,115,232,0.1);border-radius:10px;padding:14px;border-top:2.5px solid var(--blue);}
+.mcard .mn{font-size:1.3rem;font-weight:900;color:rgba(26,115,232,0.2);margin-bottom:3px;}
+.mcard h4{font-size:0.76rem;font-weight:700;margin-bottom:4px;color:var(--text);}
+.mcard p{font-size:0.67rem;color:var(--dim);line-height:1.4;}
+.topo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.topo-card{background:rgba(26,115,232,0.04);border:1px solid rgba(26,115,232,0.1);border-radius:9px;padding:12px;text-align:center;}
+.topo-card .ti{font-size:1.5rem;margin-bottom:4px;}
+.topo-card h5{font-size:0.7rem;font-weight:700;margin-bottom:2px;color:var(--text);}
+.topo-card p{font-size:0.6rem;color:var(--dim);}
+
+/* INTERNSHIP */
+.intern-layout{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start;}
+.intern-hero{background:linear-gradient(135deg,rgba(0,170,85,0.07),rgba(0,170,85,0.01));border:1px solid rgba(0,170,85,0.18);border-radius:16px;padding:28px;}
+.intern-hero .company-tag{font-size:0.6rem;letter-spacing:3px;text-transform:uppercase;color:var(--green);margin-bottom:8px;}
+.intern-hero h2{font-size:1.4rem;font-weight:900;margin-bottom:6px;color:var(--text);}
+.intern-hero .period{font-size:0.72rem;color:var(--dim);margin-bottom:14px;}
+.intern-hero p{font-size:0.8rem;color:rgba(10,40,90,0.7);line-height:1.6;}
+.intern-skills-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.iskill{background:rgba(26,115,232,0.04);border:1px solid rgba(26,115,232,0.1);border-radius:10px;padding:14px;}
+.iskill .si{font-size:1.1rem;margin-bottom:5px;}
+.iskill h4{font-size:0.74rem;font-weight:700;margin-bottom:3px;color:var(--text);}
+.iskill p{font-size:0.66rem;color:var(--dim);line-height:1.35;}
+
+/* ACTIVITIES */
+.activities-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.act-card{background:rgba(255,255,255,0.7);border:1px solid rgba(26,115,232,0.12);border-radius:14px;padding:20px;position:relative;overflow:hidden;transition:all 0.35s var(--ease);}
+.act-card:hover{transform:translateY(-4px);border-color:rgba(26,115,232,0.3);background:rgba(255,255,255,0.9);box-shadow:0 8px 24px rgba(26,115,232,0.1);}
+.act-card .ac-icon{font-size:2rem;margin-bottom:10px;}
+.act-card h3{font-size:0.84rem;font-weight:800;margin-bottom:4px;color:var(--text);}
+.act-card .ac-sub{font-size:0.65rem;color:var(--dim);margin-bottom:8px;}
+.act-card p{font-size:0.72rem;color:rgba(10,40,90,0.6);line-height:1.45;}
+.act-card .ac-tag{position:absolute;top:14px;right:14px;font-size:0.55rem;font-weight:900;letter-spacing:2px;text-transform:uppercase;padding:3px 8px;border-radius:20px;}
+
+/* GALLERY */
+.gallery-masonry{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;}
+.gitem{border-radius:10px;overflow:hidden;position:relative;cursor:pointer;background:rgba(26,115,232,0.05);border:1px solid rgba(26,115,232,0.1);aspect-ratio:1;display:flex;align-items:center;justify-content:center;transition:all 0.35s var(--ease);}
+.gitem:hover{transform:scale(1.04);border-color:rgba(26,115,232,0.4);box-shadow:0 4px 16px rgba(26,115,232,0.15);}
+.gitem img{width:100%;height:100%;object-fit:cover;}
+.gitem .go{position:absolute;inset:0;background:rgba(26,115,232,0.78);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transition:opacity 0.3s;font-size:0.65rem;font-weight:700;text-align:center;padding:8px;color:#fff;}
+.gitem:hover .go{opacity:1;}
+.gitem .gph{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:0.6rem;color:var(--dim);}
+.gitem .gph span{font-size:1.6rem;}
+
+/* CONTACT */
+.contact-layout{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;}
+.contact-items{display:flex;flex-direction:column;gap:12px;}
+.citem{display:flex;align-items:center;gap:16px;background:rgba(26,115,232,0.04);border:1px solid rgba(26,115,232,0.1);border-radius:12px;padding:16px 20px;transition:all 0.3s;}
+.citem:hover{background:rgba(26,115,232,0.08);border-color:rgba(26,115,232,0.25);}
+.citem-icon{width:36px;height:36px;border-radius:8px;background:rgba(26,115,232,0.12);display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;}
+.citem-text h4{font-size:0.7rem;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin-bottom:3px;}
+.citem-text a,.citem-text span{font-size:0.85rem;font-weight:600;color:var(--text);text-decoration:none;}
+.citem-text a:hover{color:var(--blue);}
+
+/* REFLECTION */
+.reflect-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.rcard{background:rgba(255,255,255,0.65);border:1px solid rgba(26,115,232,0.1);border-radius:14px;padding:22px;}
+.rcard .r-label{font-size:0.58rem;letter-spacing:3px;text-transform:uppercase;margin-bottom:8px;font-weight:900;}
+.rcard h3{font-size:0.9rem;font-weight:800;margin-bottom:8px;color:var(--text);}
+.rcard p{font-size:0.75rem;color:rgba(10,40,90,0.65);line-height:1.6;margin-bottom:6px;}
+.rcard strong{color:var(--text);font-weight:700;}
+.rcard.c{border-color:rgba(26,115,232,0.22);}.rcard.c .r-label{color:var(--blue);}
+.rcard.g{border-color:rgba(0,170,85,0.22);}.rcard.g .r-label{color:var(--green);}
+.rcard.a{border-color:rgba(224,136,0,0.22);}.rcard.a .r-label{color:var(--amber);}
+.rcard.r{border-color:rgba(204,17,51,0.22);}.rcard.r .r-label{color:var(--red);}
+.rcard.p{border-color:rgba(119,34,204,0.22);}.rcard.p .r-label{color:var(--purple);}
+
+/* GOOGLE SECTION */
+.google-content{background:rgba(255,255,255,0.88);border:1.5px solid rgba(26,115,232,0.18);}
+.google-grid{display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:center;}
+.google-logo-svg{width:300px;margin-bottom:24px;filter:drop-shadow(0 4px 16px rgba(66,133,244,0.3));transition:transform 0.35s var(--ease);}
+.google-logo-svg:hover{transform:scale(1.06);}
+.google-title{font-size:clamp(2.5rem,5vw,4rem);font-weight:900;line-height:1.05;margin-bottom:16px;background:linear-gradient(90deg,#4285F4,#34A853,#FBBC05,#EA4335);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.google-description{font-size:0.92rem;line-height:1.9;color:rgba(10,40,90,0.8);max-width:540px;margin-bottom:22px;}
+.google-card{background:rgba(26,115,232,0.05);border:1px solid rgba(26,115,232,0.14);border-radius:18px;padding:24px;margin-bottom:18px;transition:all 0.35s ease;}
+.google-card:hover{transform:translateY(-4px);border-color:rgba(26,115,232,0.35);box-shadow:0 8px 24px rgba(26,115,232,0.12);}
+.google-card-tag{font-size:0.65rem;letter-spacing:3px;color:#4285F4;font-weight:900;margin-bottom:10px;}
+.google-card h3{font-size:1.05rem;margin-bottom:10px;font-weight:800;color:var(--text);}
+.google-card p{font-size:0.78rem;line-height:1.7;color:rgba(10,40,90,0.72);}
+.google-list{padding-left:18px;}
+.google-list li{margin-bottom:10px;font-size:0.78rem;color:rgba(10,40,90,0.78);line-height:1.5;}
+
+/* MISC */
+.scanline{position:absolute;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(26,115,232,0.006) 2px,rgba(26,115,232,0.006) 4px);}
+.scene-num{position:absolute;left:32px;bottom:24px;z-index:5;font-size:0.58rem;font-weight:900;letter-spacing:3px;color:rgba(26,115,232,0.25);}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;z-index:5000;background:rgba(200,220,255,0.85);backdrop-filter:blur(14px);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.3s;padding:20px;}
+.modal-overlay.open{opacity:1;pointer-events:auto;}
+.modal-box{background:#fff;border:1px solid rgba(26,115,232,0.15);border-radius:16px;overflow:hidden;max-width:960px;width:100%;max-height:88vh;display:flex;flex-direction:column;transform:scale(0.95);transition:transform 0.3s var(--ease);box-shadow:0 20px 60px rgba(26,115,232,0.2);}
+.modal-overlay.open .modal-box{transform:scale(1);}
+.modal-head{padding:14px 20px;border-bottom:1px solid rgba(26,115,232,0.1);display:flex;justify-content:space-between;align-items:center;}
+.modal-head h4{font-size:0.85rem;font-weight:700;color:var(--text);}
+.modal-close{background:rgba(26,115,232,0.08);border:none;width:28px;height:28px;border-radius:50%;cursor:pointer;color:var(--blue);font-size:0.9rem;display:flex;align-items:center;justify-content:center;transition:background 0.2s;}
+.modal-close:hover{background:var(--red);color:#fff;}
+.modal-body{flex:1;overflow:hidden;display:flex;align-items:center;justify-content:center;min-height:300px;}
+.modal-body embed,.modal-body img{max-width:100%;max-height:100%;object-fit:contain;}
+
+@media(max-width:900px){.google-grid,.hero-layout,.skills-grid,.awards-layout,.fyp-layout,.intern-layout,.contact-layout{grid-template-columns:1fr;gap:24px;}.activities-grid{grid-template-columns:1fr 1fr;}.gallery-masonry{grid-template-columns:repeat(3,1fr);}.scene-content{padding:24px;}.google-logo-svg{width:200px;}}
+</style>
+</head>
+<body>
+
+<!-- Shooting Stars -->
+<div class="shooting-star"></div>
+<div class="shooting-star s2"></div>
+<div class="shooting-star s3"></div>
+<div class="shooting-star s4"></div>
+<div class="shooting-star s5"></div>
+
+<canvas id="bg-canvas"></canvas>
+
+<!-- Music Player -->
+<div id="music-player">
+  <button id="music-btn" onclick="toggleMusic()">&#9654;</button>
+  <div class="music-info">
+    <div class="music-label">&#127925; BGM</div>
+    <div class="music-wave paused" id="music-wave">
+      <span></span><span></span><span></span><span></span><span></span>
+    </div>
+  </div>
+</div>
+<audio id="bg-music" loop>
+  <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+</audio>
+
+<div id="nav-dots">
+  <div class="dot active" onclick="goTo(0)" title="Home"></div>
+  <div class="dot" onclick="goTo(1)" title="Skills"></div>
+  <div class="dot" onclick="goTo(2)" title="Career"></div>
+  <div class="dot" onclick="goTo(3)" title="Awards"></div>
+  <div class="dot" onclick="goTo(4)" title="FYP"></div>
+  <div class="dot" onclick="goTo(5)" title="Internship"></div>
+  <div class="dot" onclick="goTo(6)" title="Activities"></div>
+  <div class="dot" onclick="goTo(7)" title="Gallery"></div>
+  <div class="dot" onclick="goTo(8)" title="Contact"></div>
+  <div class="dot" onclick="goTo(9)" title="Reflection"></div>
+  <div class="dot" onclick="goTo(10)" title="Google"></div>
+</div>
+
+<div id="topbar">
+  <div class="logo">Thiru &middot; Cybersecurity Portfolio</div>
+  <div class="status">Actively Seeking Roles</div>
+</div>
+<div id="scroll-hint"><div class="scroll-arrow"></div>SCROLL</div>
+
+<div class="modal-overlay" id="modal" onclick="closeModalOutside(event)">
+  <div class="modal-box">
+    <div class="modal-head"><h4 id="modal-title">Viewer</h4><button class="modal-close" onclick="closeModal()">&#x2715;</button></div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<div id="scroll-root">
+
+<!-- 0. HOME -->
+<section class="scene scene-0" id="scene-0">
+<div class="scanline"></div>
+<div class="scene-content">
+  <div class="hero-layout">
+    <div>
+      <div class="section-tag reveal">CYBERSECURITY &middot; UNISZA &middot; FIK &middot; 2026</div>
+      <img src="profile pic.jpg" alt="THIRUVANANDHAN" class="reveal" style="width:120px;height:120px;border-radius:50%;object-fit:cover;margin-bottom:20px;border:3px solid var(--blue);box-shadow:0 0 20px rgba(26,115,232,0.3);transition-delay:0.05s;">
+      <div class="hero-name reveal" style="transition-delay:0.1s">THIRUVANANDHAN</div>
+      <div class="hero-sub reveal" style="transition-delay:0.2s">B.Cs Computer Network Security &middot; Ethical Hacker &middot; Network Defender &middot; Aspiring SOC Analyst</div>
+      <div class="hdivider reveal" style="transition-delay:0.25s"></div>
+      <div class="hero-stats reveal" style="transition-delay:0.3s">
+        <div class="hstat"><span class="hstat-val">3.66</span><div class="hstat-lbl">CGPA</div></div>
+        <div class="hstat"><span class="hstat-val">4x</span><div class="hstat-lbl">Dean's List</div></div>
+        <div class="hstat"><span class="hstat-val">6+</span><div class="hstat-lbl">Certs</div></div>
+        <div class="hstat"><span class="hstat-val">6mo</span><div class="hstat-lbl">Internship</div></div>
+      </div>
+      <div class="hero-chips reveal" style="transition-delay:0.4s">
+        <span class="chip c">Penetration Testing</span>
+        <span class="chip g">Network Security</span>
+        <span class="chip a">Digital Forensics</span>
+        <span class="chip">SOC Analysis</span>
+        <span class="chip">Cisco Certified</span>
+      </div>
+    </div>
+    <div class="reveal-right" style="transition-delay:0.3s">
+      <svg viewBox="0 0 260 260" width="240" height="240" style="display:block;margin:auto;">
+        <defs><radialGradient id="rg1" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="rgba(26,115,232,0.15)"/><stop offset="100%" stop-color="rgba(26,115,232,0)"/></radialGradient></defs>
+        <circle cx="130" cy="130" r="110" fill="url(#rg1)" stroke="rgba(26,115,232,0.12)" stroke-width="1"/>
+        <circle cx="130" cy="130" r="82" fill="none" stroke="rgba(26,115,232,0.08)" stroke-width="1"/>
+        <circle cx="130" cy="130" r="55" fill="none" stroke="rgba(26,115,232,0.08)" stroke-width="1"/>
+        <circle cx="130" cy="130" r="27" fill="none" stroke="rgba(26,115,232,0.08)" stroke-width="1"/>
+        <line x1="130" y1="20" x2="130" y2="240" stroke="rgba(26,115,232,0.1)" stroke-width="1"/>
+        <line x1="20" y1="130" x2="240" y2="130" stroke="rgba(26,115,232,0.1)" stroke-width="1"/>
+        <line x1="47" y1="47" x2="213" y2="213" stroke="rgba(26,115,232,0.1)" stroke-width="1"/>
+        <line x1="213" y1="47" x2="47" y2="213" stroke="rgba(26,115,232,0.1)" stroke-width="1"/>
+        <polygon points="130,36.5 225.6,96.9 225.1,163.6 130,207 52.1,190.2 55.5,68.3" fill="rgba(26,115,232,0.12)" stroke="#1a73e8" stroke-width="1.5" stroke-linejoin="round"/>
+        <text x="130" y="16" text-anchor="middle" font-size="9" fill="rgba(10,40,90,0.5)">GNS3</text>
+        <text x="244" y="100" text-anchor="start" font-size="9" fill="rgba(10,40,90,0.5)">Kali</text>
+        <text x="244" y="170" text-anchor="start" font-size="9" fill="rgba(10,40,90,0.5)">Wireshark</text>
+        <text x="130" y="252" text-anchor="middle" font-size="9" fill="rgba(10,40,90,0.5)">Cisco</text>
+        <text x="14" y="200" text-anchor="end" font-size="9" fill="rgba(10,40,90,0.5)">Forensics</text>
+        <text x="14" y="72" text-anchor="end" font-size="9" fill="rgba(10,40,90,0.5)">Python</text>
+        <circle cx="130" cy="130" r="4" fill="#1a73e8"/>
+      </svg>
+      <div style="display:flex;justify-content:center;gap:20px;margin-top:12px;">
+        <div style="text-align:center"><svg width="56" height="56" style="transform:rotate(-90deg)"><circle cx="28" cy="28" r="22" fill="none" stroke="rgba(26,115,232,0.1)" stroke-width="5"/><circle cx="28" cy="28" r="22" fill="none" stroke="#1a73e8" stroke-width="5" stroke-linecap="round" stroke-dasharray="138.2" stroke-dashoffset="20.7"/></svg><div style="font-size:0.7rem;font-weight:800;color:var(--blue);margin-top:-40px;position:relative;z-index:1">85%</div><div style="font-size:0.55rem;color:var(--dim);margin-top:24px">GNS3</div></div>
+        <div style="text-align:center"><svg width="56" height="56" style="transform:rotate(-90deg)"><circle cx="28" cy="28" r="22" fill="none" stroke="rgba(0,170,85,0.1)" stroke-width="5"/><circle cx="28" cy="28" r="22" fill="none" stroke="#00aa55" stroke-width="5" stroke-linecap="round" stroke-dasharray="138.2" stroke-dashoffset="24.9"/></svg><div style="font-size:0.7rem;font-weight:800;color:var(--green);margin-top:-40px;position:relative;z-index:1">82%</div><div style="font-size:0.55rem;color:var(--dim);margin-top:24px">Kali</div></div>
+        <div style="text-align:center"><svg width="56" height="56" style="transform:rotate(-90deg)"><circle cx="28" cy="28" r="22" fill="none" stroke="rgba(224,136,0,0.1)" stroke-width="5"/><circle cx="28" cy="28" r="22" fill="none" stroke="#e08800" stroke-width="5" stroke-linecap="round" stroke-dasharray="138.2" stroke-dashoffset="27.6"/></svg><div style="font-size:0.7rem;font-weight:800;color:var(--amber);margin-top:-40px;position:relative;z-index:1">80%</div><div style="font-size:0.55rem;color:var(--dim);margin-top:24px">Wshrk</div></div>
+        <div style="text-align:center"><svg width="56" height="56" style="transform:rotate(-90deg)"><circle cx="28" cy="28" r="22" fill="none" stroke="rgba(119,34,204,0.1)" stroke-width="5"/><circle cx="28" cy="28" r="22" fill="none" stroke="#7722cc" stroke-width="5" stroke-linecap="round" stroke-dasharray="138.2" stroke-dashoffset="13.8"/></svg><div style="font-size:0.7rem;font-weight:800;color:var(--purple);margin-top:-40px;position:relative;z-index:1">90%</div><div style="font-size:0.55rem;color:var(--dim);margin-top:24px">Analytics</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="scene-num">01 / 11 &mdash; HOME</div>
+</section>
+
+<!-- 1. SKILLS -->
+<section class="scene scene-1" id="scene-1">
+<div class="scanline"></div>
+<div class="scene-content">
+  <div class="section-tag reveal">SKILLS INVENTORY</div>
+  <div class="skills-grid">
+    <div>
+      <h3 class="reveal" style="transition-delay:0.1s;font-size:0.72rem;letter-spacing:3px;text-transform:uppercase;color:var(--dim);margin-bottom:20px;">Technical &mdash; Cybersecurity Stack</h3>
+      <div class="sbar-row reveal" style="transition-delay:0.15s"><div class="sbar-label">GNS3 Network Topology<span class="sbar-pct">85%</span></div><div class="sbar-track"><div class="sbar-fill b" data-w="85"></div></div></div>
+      <div class="sbar-row reveal" style="transition-delay:0.2s"><div class="sbar-label">Kali Linux / PenTest<span class="sbar-pct">82%</span></div><div class="sbar-track"><div class="sbar-fill g" data-w="82"></div></div></div>
+      <div class="sbar-row reveal" style="transition-delay:0.25s"><div class="sbar-label">Wireshark Traffic Analysis<span class="sbar-pct">80%</span></div><div class="sbar-track"><div class="sbar-fill b" data-w="80"></div></div></div>
+      <div class="sbar-row reveal" style="transition-delay:0.3s"><div class="sbar-label">Cisco IOS / Router Config<span class="sbar-pct">78%</span></div><div class="sbar-track"><div class="sbar-fill b" data-w="78"></div></div></div>
+      <div class="sbar-row reveal" style="transition-delay:0.35s"><div class="sbar-label">Nmap / Network Scanning<span class="sbar-pct">75%</span></div><div class="sbar-track"><div class="sbar-fill g" data-w="75"></div></div></div>
+      <div class="sbar-row reveal" style="transition-delay:0.4s"><div class="sbar-label">Linux Shell / Bash<span class="sbar-pct">72%</span></div><div class="sbar-track"><div class="sbar-fill b" data-w="72"></div></div></div>
+      <div class="sbar-row reveal" style="transition-delay:0.45s"><div class="sbar-label">Autopsy Digital Forensics<span class="sbar-pct">70%</span></div><div class="sbar-track"><div class="sbar-fill a" data-w="70"></div></div></div>
+      <div class="sbar-row reveal" style="transition-delay:0.5s"><div class="sbar-label">Metasploit Framework<span class="sbar-pct">68%</span></div><div class="sbar-track"><div class="sbar-fill p" data-w="68"></div></div></div>
+      <div style="margin-top:14px" class="reveal">
+        <div style="font-size:0.65rem;letter-spacing:3px;color:var(--dim);text-transform:uppercase;margin-bottom:8px;font-weight:900">Tech Stack</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px"><span class="chip c" style="font-size:0.62rem;padding:3px 9px">Kali Linux</span><span class="chip c" style="font-size:0.62rem;padding:3px 9px">Metasploit</span><span class="chip c" style="font-size:0.62rem;padding:3px 9px">Wireshark</span><span class="chip c" style="font-size:0.62rem;padding:3px 9px">GNS3</span><span class="chip c" style="font-size:0.62rem;padding:3px 9px">Nmap</span><span class="chip c" style="font-size:0.62rem;padding:3px 9px">Autopsy</span><span class="chip c" style="font-size:0.62rem;padding:3px 9px">Cisco IOS</span><span class="chip c" style="font-size:0.62rem;padding:3px 9px">Nessus</span><span class="chip c" style="font-size:0.62rem;padding:3px 9px">Burp Suite</span><span class="chip c" style="font-size:0.62rem;padding:3px 9px">SIEM</span></div>
+      </div>
+    </div>
+    <div>
+      <h3 class="reveal" style="transition-delay:0.2s;font-size:0.72rem;letter-spacing:3px;text-transform:uppercase;color:var(--dim);margin-bottom:20px;">Soft Skills &amp; Other</h3>
+      <div class="sbar-row reveal" style="transition-delay:0.25s"><div class="sbar-label">Analytical Problem-Solving<span class="sbar-pct">90%</span></div><div class="sbar-track"><div class="sbar-fill p" data-w="90"></div></div></div>
+      <div class="sbar-row reveal" style="transition-delay:0.3s"><div class="sbar-label">Crisis Calmness<span class="sbar-pct">88%</span></div><div class="sbar-track"><div class="sbar-fill p" data-w="88"></div></div></div>
+      <div class="sbar-row reveal" style="transition-delay:0.35s"><div class="sbar-label">Music Composing / Mastering<span class="sbar-pct">88%</span></div><div class="sbar-track"><div class="sbar-fill a" data-w="88"></div></div></div>
+      <div class="sbar-row reveal" style="transition-delay:0.4s"><div class="sbar-label">Team Collaboration<span class="sbar-pct">88%</span></div><div class="sbar-track"><div class="sbar-fill g" data-w="88"></div></div></div>
+      <div class="sbar-row reveal" style="transition-delay:0.45s"><div class="sbar-label">Leadership / Event Org<span class="sbar-pct">85%</span></div><div class="sbar-track"><div class="sbar-fill g" data-w="85"></div></div></div>
+      <div class="sbar-row reveal" style="transition-delay:0.5s"><div class="sbar-label">Technical Report Writing<span class="sbar-pct">82%</span></div><div class="sbar-track"><div class="sbar-fill g" data-w="82"></div></div></div>
+      <div style="margin-top:14px" class="reveal">
+        <div style="font-size:0.65rem;letter-spacing:3px;color:var(--dim);text-transform:uppercase;margin-bottom:8px;font-weight:900">Languages</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px"><span class="chip" style="font-size:0.62rem;padding:3px 9px">Tamil &mdash; Native</span><span class="chip" style="font-size:0.62rem;padding:3px 9px">English &mdash; Proficient</span><span class="chip" style="font-size:0.62rem;padding:3px 9px">Bahasa &mdash; Fluent</span></div>
+      </div>
+      <div style="margin-top:14px" class="reveal">
+        <div style="font-size:0.65rem;letter-spacing:3px;color:var(--dim);text-transform:uppercase;margin-bottom:8px;font-weight:900">Target Roles</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px"><span class="chip g" style="font-size:0.62rem;padding:3px 9px">SOC Analyst</span><span class="chip g" style="font-size:0.62rem;padding:3px 9px">Penetration Tester</span><span class="chip g" style="font-size:0.62rem;padding:3px 9px">Network Security Eng</span><span class="chip g" style="font-size:0.62rem;padding:3px 9px">Incident Responder</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="scene-num">02 / 11 &mdash; SKILLS</div>
+</section>
+
+<!-- 2. CAREER -->
+<section class="scene scene-2" id="scene-2">
+<div class="scanline"></div>
+<div class="scene-content">
+  <div class="section-tag reveal">CAREER DEVELOPMENT ROADMAP</div>
+  <div class="reveal" style="transition-delay:0.1s;font-size:clamp(1.3rem,2.5vw,2rem);font-weight:900;margin-bottom:8px;color:var(--text)">Strategic Trajectory &rarr;</div>
+  <div class="reveal" style="transition-delay:0.15s;font-size:0.8rem;color:var(--dim);margin-bottom:28px">Built on academics &middot; internship &middot; hands-on research &middot; certifications</div>
+  <div class="timeline-horiz reveal" style="transition-delay:0.2s">
+    <div class="tl-node"><div class="tl-year-h">Oct 2022 &ndash; Mac 2023</div><div class="tl-dot-h" style="color:var(--green)"></div><div class="tl-title-h">Industrial Training</div><div class="tl-body-h">Kian Joo Can Factory &middot; IT Dept &middot; Shah Alam &middot; 6 Months</div><div class="tl-salary">Real corporate IT</div></div>
+    <div class="tl-node"><div class="tl-year-h">2026 &mdash; NOW</div><div class="tl-dot-h" style="color:var(--blue)"></div><div class="tl-title-h">Graduation Gate</div><div class="tl-body-h">UniSZA &middot; FIK &middot; CGPA 3.66 &middot; FYP Ethical Hacking</div><div class="tl-salary">RM 3,000&ndash;4,500/mo</div></div>
+    <div class="tl-node"><div class="tl-year-h">2027 &ndash; 2028</div><div class="tl-dot-h" style="color:var(--blue-light)"></div><div class="tl-title-h">Junior SOC Analyst</div><div class="tl-body-h">Telco/MSSP/Bank &middot; SIEM &middot; L1&ndash;L2 Triage</div><div class="tl-salary">RM 4,500&ndash;6,500/mo</div></div>
+    <div class="tl-node"><div class="tl-year-h">2029 &ndash; 2031</div><div class="tl-dot-h" style="color:var(--amber)"></div><div class="tl-title-h">Senior Security Eng</div><div class="tl-body-h">Large MNC &middot; Red/Blue Team &middot; CEH / OSCP</div><div class="tl-salary">RM 7,000&ndash;12,000/mo</div></div>
+    <div class="tl-node"><div class="tl-year-h">2032 &ndash; 2036</div><div class="tl-dot-h" style="color:var(--purple)"></div><div class="tl-title-h">Security Architect</div><div class="tl-body-h">Cloud Security &middot; CISSP &middot; Google Cloud</div><div class="tl-salary">RM 15,000&ndash;25,000+/mo</div></div>
+  </div>
+  <div class="reveal" style="transition-delay:0.3s;margin-top:8px">
+    <div style="font-size:0.65rem;letter-spacing:3px;text-transform:uppercase;color:var(--dim);margin-bottom:12px;font-weight:900">Certification Roadmap</div>
+    <div class="cert-row">
+      <div class="cert-pill done"><span class="c-label">COMPLETED</span>Cisco: Intro to Cybersecurity</div>
+      <div class="cert-pill done"><span class="c-label">COMPLETED</span>Cisco: Endpoint Security</div>
+      <div class="cert-pill done"><span class="c-label">COMPLETED</span>Cisco: Network Support &amp; Security</div>
+      <div class="cert-pill done"><span class="c-label">COMPLETED</span>MOSTI AI4Belia Workshop</div>
+      <div class="cert-pill next"><span class="c-label">NEXT 12 MONTHS</span>CompTIA Security+</div>
+      <div class="cert-pill next"><span class="c-label">NEXT 12 MONTHS</span>Cisco CCNA</div>
+      <div class="cert-pill future"><span class="c-label">LONG-TERM</span>CEH &middot; OSCP &middot; CISSP</div>
+    </div>
+  </div>
+</div>
+<div class="scene-num">03 / 11 &mdash; CAREER</div>
+</section>
+
+<!-- 3. AWARDS -->
+<section class="scene scene-3" id="scene-3">
+<div class="scanline"></div>
+<div class="scene-content">
+  <div class="section-tag reveal">AWARDS &amp; CERTIFICATIONS</div>
+  <div class="awards-layout" style="margin-top:8px">
+    <div class="award-big reveal" data-icon="&#127942;" style="transition-delay:0.1s"><div class="a-label">OUTSTANDING AWARD</div><h3>Anugerah Dsagu Hati &mdash; Diploma FYP Award</h3><div class="a-sub">Best / Outstanding Diploma Final Year Project</div><p>Recognised for excellence in research, technical execution, and presentation of the Diploma Final Year Project.</p></div>
+    <div class="award-big blue reveal" data-icon="&#127891;" style="transition-delay:0.15s"><div class="a-label">4x DEAN'S LIST</div><h3>Dean's List &mdash; Semester 2, 3, 4 &amp; 5</h3><div class="a-sub">FIK &middot; UniSZA &middot; CGPA 3.66 &mdash; Four Consecutive Semesters</div><p>Sustained academic excellence across four semesters &mdash; consistent high performance across the full degree.</p></div>
+    <div class="award-big green reveal" data-icon="&#127885;" style="transition-delay:0.2s"><div class="a-label">LEADERSHIP</div><h3>Sijil Ketua Aras &mdash; Sesi 2024/2025</h3><div class="a-sub">Floor Head / Residential Leadership &middot; UniSZA</div><p>Appointed Floor Head demonstrating residential leadership, peer management, and responsibility beyond academics.</p></div>
+    <div class="award-big purple reveal" data-icon="&#128220;" style="transition-delay:0.25s"><div class="a-label">CISCO NETACAD</div><h3>3x Cisco Networking Academy Certs</h3><div class="a-sub">Intro to Cybersecurity &middot; Endpoint Security &middot; Network Support &amp; Security</div><p>Industry-recognised cybersecurity and networking competencies via Cisco's global learning platform (April 2026).</p></div>
+  </div>
+  <div class="reveal" style="transition-delay:0.3s;margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+    <div onclick="openModal('img','dekan_sem4.png','Dean List Sem 4')" style="cursor:pointer;background:rgba(26,115,232,0.06);border:1px solid rgba(26,115,232,0.15);border-radius:9px;padding:10px 16px;font-size:0.7rem;font-weight:700;color:var(--text)">Dean's List Sem 4</div>
+    <div onclick="openModal('img','dekan_sem3.png','Dean List Sem 3')" style="cursor:pointer;background:rgba(26,115,232,0.06);border:1px solid rgba(26,115,232,0.15);border-radius:9px;padding:10px 16px;font-size:0.7rem;font-weight:700;color:var(--text)">Dean's List Sem 3</div>
+    <div onclick="openModal('img','dekan_sem2.jpg','Dean List Sem 2')" style="cursor:pointer;background:rgba(26,115,232,0.06);border:1px solid rgba(26,115,232,0.15);border-radius:9px;padding:10px 16px;font-size:0.7rem;font-weight:700;color:var(--text)">Dean's List Sem 2</div>
+    <div onclick="openModal('img','AI WORKSHOP.jpeg','AI Workshop Certificate')" style="cursor:pointer;background:rgba(26,115,232,0.06);border:1px solid rgba(26,115,232,0.15);border-radius:9px;padding:10px 16px;font-size:0.7rem;font-weight:700;color:var(--text)">AI Workshop Cert</div>
+    <div onclick="openModal('pdf','SIJIL KETUA ARAS SESI 20242025.pdf','Sijil Ketua Aras')" style="cursor:pointer;background:rgba(26,115,232,0.06);border:1px solid rgba(26,115,232,0.15);border-radius:9px;padding:10px 16px;font-size:0.7rem;font-weight:700;color:var(--text)">Ketua Aras Cert</div>
+  </div>
+</div>
+<div class="scene-num">04 / 11 &mdash; AWARDS</div>
+</section>
+
+<!-- 4. FYP -->
+<section class="scene scene-4" id="scene-4">
+<div class="scanline"></div>
+<div class="scene-content">
+  <div class="section-tag reveal">FINAL YEAR PROJECT</div>
+  <div class="fyp-layout">
+    <div class="fyp-left">
+      <div class="reveal" style="font-size:0.62rem;letter-spacing:3px;color:var(--blue);margin-bottom:6px;font-weight:900">FYP RESEARCH &middot; UNISZA &middot; FIK &middot; 2026</div>
+      <h2 class="reveal" style="transition-delay:0.1s">Ethical Hacking Techniques Implemented in Kali Linux</h2>
+      <div class="hdivider reveal" style="transition-delay:0.15s"></div>
+      <p class="reveal" style="transition-delay:0.2s">A full offensive security lifecycle assessment built on a self-constructed GNS3 enterprise network topology &mdash; spanning reconnaissance through exploitation to remediation. Simulated real-world attacks using industry-standard tools in a controlled lab environment.</p>
+      <div class="tool-row reveal" style="transition-delay:0.25s"><span class="tbadge">Kali Linux</span><span class="tbadge">Metasploit</span><span class="tbadge">Wireshark</span><span class="tbadge">Nmap</span><span class="tbadge">GNS3</span><span class="tbadge">Cisco IOS</span><span class="tbadge">Autopsy</span><span class="tbadge">Nessus</span><span class="tbadge">Burp Suite</span></div>
+      <div class="method-grid reveal" style="transition-delay:0.3s">
+        <div class="mcard"><div class="mn">01</div><h4>Reconnaissance</h4><p>Passive/active info gathering &middot; Nmap port scanning &middot; OSINT methodology</p></div>
+        <div class="mcard"><div class="mn">02</div><h4>Exploitation</h4><p>Metasploit framework &middot; CVE analysis &middot; brute force testing in controlled lab</p></div>
+        <div class="mcard"><div class="mn">03</div><h4>Analysis</h4><p>Wireshark packet dissection &middot; traffic anomaly detection &middot; evidence collection</p></div>
+        <div class="mcard"><div class="mn">04</div><h4>Remediation</h4><p>Firewall ACL hardening &middot; patch recommendations &middot; security assessment report</p></div>
+      </div>
+    </div>
+    <div class="reveal-right" style="transition-delay:0.2s">
+      <div style="font-size:0.62rem;letter-spacing:3px;text-transform:uppercase;color:var(--dim);font-weight:900;margin-bottom:12px">GNS3 Enterprise Topology</div>
+      <div class="topo-grid">
+        <div class="topo-card"><div class="ti">&#128421;</div><h5>ISP Router</h5><p>External gateway &middot; BGP simulation</p></div>
+        <div class="topo-card"><div class="ti">&#128293;</div><h5>Edge Firewall</h5><p>Cisco ACL hardening &middot; DMZ</p></div>
+        <div class="topo-card"><div class="ti">&#128256;</div><h5>Core Switch</h5><p>VLAN segmentation &middot; trunking</p></div>
+        <div class="topo-card"><div class="ti">&#128308;</div><h5>Attacker VM</h5><p>Kali Linux &middot; Metasploit</p></div>
+        <div class="topo-card"><div class="ti">&#127919;</div><h5>Target Servers</h5><p>Vulnerable machines &middot; CVEs</p></div>
+        <div class="topo-card"><div class="ti">&#128225;</div><h5>IDS/IPS</h5><p>Snort &middot; anomaly detection</p></div>
+      </div>
+      <div style="margin-top:18px;background:rgba(0,170,85,0.06);border:1px solid rgba(0,170,85,0.18);border-radius:12px;padding:16px">
+        <div style="font-size:0.6rem;letter-spacing:2px;text-transform:uppercase;color:var(--green);font-weight:900;margin-bottom:8px">OUTCOME</div>
+        <p style="font-size:0.75rem;color:rgba(10,40,90,0.7);line-height:1.55">Awarded <strong style="color:var(--amber)">Anugerah Dsagu Hati</strong> &mdash; Outstanding Diploma FYP Award. Successfully demonstrated the full offensive security lifecycle on a multi-tier enterprise network, producing a structured remediation report with risk ratings.</p>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="scene-num">05 / 11 &mdash; FYP</div>
+</section>
+
+<!-- 5. INTERNSHIP -->
+<section class="scene scene-5" id="scene-5">
+<div class="scanline"></div>
+<div class="scene-content">
+  <div class="section-tag reveal">INDUSTRY EXPERIENCE</div>
+  <div class="intern-layout">
+    <div>
+      <div class="intern-hero reveal" style="transition-delay:0.1s">
+        <div class="company-tag">INDUSTRIAL TRAINING &middot; 6 MONTHS</div>
+        <h2>Kian Joo Can Factory Berhad</h2>
+        <div class="period">IT Department &middot; Shah Alam, Selangor &middot; Oct 2022 &ndash; Mac 2023</div>
+        <p>Embedded within the IT department of one of Malaysia's largest FMCG can manufacturers. Gained direct exposure to enterprise network infrastructure, IT support operations, system monitoring, and corporate IT workflows under real production pressure.</p>
+        <div style="margin-top:16px;padding:12px;background:rgba(0,170,85,0.08);border-radius:9px;font-size:0.72rem;color:var(--green);font-weight:700">Key Takeaway: Real enterprise context that purely academic training cannot replicate. This shaped how I approach problem-solving in network security today.</div>
+      </div>
+    </div>
+    <div class="reveal-right" style="transition-delay:0.2s">
+      <div style="font-size:0.62rem;letter-spacing:3px;text-transform:uppercase;color:var(--dim);font-weight:900;margin-bottom:14px">SKILLS APPLIED &amp; DEVELOPED</div>
+      <div class="intern-skills-grid">
+        <div class="iskill"><div class="si">&#127760;</div><h4>Network Infrastructure</h4><p>Enterprise topology support, cabling, switch config, and network troubleshooting in production environments.</p></div>
+        <div class="iskill"><div class="si">&#128421;</div><h4>IT Support Ops</h4><p>Helpdesk operations, hardware/software troubleshooting, and user support in a large manufacturing environment.</p></div>
+        <div class="iskill"><div class="si">&#128274;</div><h4>Security Basics</h4><p>Access control, endpoint management, and corporate security policy application in a live production IT environment.</p></div>
+        <div class="iskill"><div class="si">&#128203;</div><h4>IT Documentation</h4><p>Maintained IT records, support activity logs, and contributed to internal process improvement notes.</p></div>
+        <div class="iskill"><div class="si">&#127981;</div><h4>Industry Exposure</h4><p>Manufacturing-scale IT dependency &mdash; translating academic networking to real enterprise production demands.</p></div>
+        <div class="iskill"><div class="si">&#128084;</div><h4>Professional Discipline</h4><p>Work ethic, deadline-driven operations, inter-department coordination, and corporate communication standards.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="scene-num">06 / 11 &mdash; INTERNSHIP</div>
+</section>
+
+<!-- 6. CO-CURRICULAR -->
+<section class="scene scene-6" id="scene-6">
+<div class="scanline"></div>
+<div class="scene-content">
+  <div class="section-tag reveal">CO-CURRICULAR &amp; LEADERSHIP</div>
+  <div class="activities-grid" style="margin-top:12px">
+    <div class="act-card reveal" style="transition-delay:0.1s;border-top:2px solid var(--amber)"><div class="ac-tag" style="background:rgba(224,136,0,0.1);color:var(--amber)">EXCO</div><div class="ac-icon">&#127925;</div><h3>Thaalam 9.0</h3><div class="ac-sub">EXCO Performance Committee &middot; Tamil Cultural Event &middot; UniSZA</div><p>Led performance coordination, stage logistics, and music production. Applied composing, mixing &amp; mastering skills in live event production.</p></div>
+    <div class="act-card reveal" style="transition-delay:0.15s;border-top:2px solid var(--blue-light)"><div class="ac-tag" style="background:rgba(77,163,255,0.1);color:var(--blue-light)">COMMITTEE</div><div class="ac-icon">&#129309;</div><h3>Jalinan Kasih 8.0</h3><div class="ac-sub">Organising Committee &middot; Community Outreach &middot; UniSZA</div><p>Planned and executed community outreach activities building skills in event management, teamwork, and social responsibility.</p></div>
+    <div class="act-card reveal" style="transition-delay:0.2s;border-top:2px solid var(--blue)"><div class="ac-tag" style="background:rgba(26,115,232,0.1);color:var(--blue)">FLOOR HEAD</div><div class="ac-icon">&#127968;</div><h3>Ketua Aras 2024/25</h3><div class="ac-sub">Residential Leadership &middot; UniSZA &middot; Sesi 2024/2025</div><p>Appointed Floor Head &mdash; responsible for residential management, peer coordination, and maintaining a positive academic environment.</p></div>
+    <div class="act-card reveal" style="transition-delay:0.25s;border-top:2px solid var(--green)"><div class="ac-tag" style="background:rgba(0,170,85,0.1);color:var(--green)">PARTICIPANT</div><div class="ac-icon">&#9749;</div><h3>Pelajar Pelayaran</h3><div class="ac-sub">Student Sailing Programme &middot; UniSZA</div><p>Maritime experiential learning &mdash; building resilience, teamwork, and discipline under real outdoor conditions.</p></div>
+    <div class="act-card reveal" style="transition-delay:0.3s;border-top:2px solid var(--purple)"><div class="ac-tag" style="background:rgba(119,34,204,0.1);color:var(--purple)">WORKSHOP</div><div class="ac-icon">&#129302;</div><h3>MOSTI AI4Belia</h3><div class="ac-sub">Generative AI Workshop &middot; UMT Convention Centre &middot; 28 Jun 2025</div><p>Practical AI concepts, LLMs, and generative AI tools &mdash; directly relevant to AI-augmented cybersecurity in modern SOC environments.</p></div>
+    <div class="act-card reveal" style="transition-delay:0.35s;border-top:2px solid var(--amber)"><div class="ac-tag" style="background:rgba(224,136,0,0.1);color:var(--amber)">PASSION</div><div class="ac-icon">&#127932;</div><h3>Music Production</h3><div class="ac-sub">Tamil Music &middot; Composing &middot; Mixing &middot; Mastering</div><p>Composing original Tamil tracks and mastering for production. Pattern recognition from music directly enhances cybersecurity analytical skills.</p></div>
+  </div>
+</div>
+<div class="scene-num">07 / 11 &mdash; ACTIVITIES</div>
+</section>
+
+<!-- 7. GALLERY -->
+<section class="scene scene-7" id="scene-7">
+<div class="scanline"></div>
+<div class="scene-content">
+  <div class="section-tag reveal">ACTIVITY GALLERY</div>
+  <div class="gallery-masonry reveal" style="transition-delay:0.1s;margin-top:14px">
+    <div class="gitem" onclick="openModal('img','THAALAM 9.0.jpeg','Thaalam 9.0')"><img src="THAALAM 9.0.jpeg" onerror="this.style.display='none'"><div class="gph"><span>&#127925;</span>THAALAM 9.0</div><div class="go">Thaalam 9.0 EXCO Performance</div></div>
+    <div class="gitem" onclick="openModal('img','THAALAM 8.0.jpeg','Thaalam 8.0')"><img src="THAALAM 8.0.jpeg" onerror="this.style.display='none'"><div class="gph"><span>&#127917;</span>THAALAM 8.0</div><div class="go">Thaalam 8.0 Cultural Event</div></div>
+    <div class="gitem" onclick="openModal('img','PELAYARAN.jpeg','Pelayaran')"><img src="PELAYARAN.jpeg" onerror="this.style.display='none'"><div class="gph"><span>&#9749;</span>PELAYARAN</div><div class="go">Pelayaran Sailing Activity</div></div>
+    <div class="gitem" onclick="openModal('img','PELAYARAN 1.jpeg','Pelayaran 1')"><img src="PELAYARAN 1.jpeg" onerror="this.style.display='none'"><div class="gph"><span>&#9749;</span>PELAYARAN 1</div><div class="go">Pelayaran Sailing Programme</div></div>
+    <div class="gitem" onclick="openModal('img','PELAYARAN 3.jpeg','Pelayaran 3')"><img src="PELAYARAN 3.jpeg" onerror="this.style.display='none'"><div class="gph"><span>&#127754;</span>PELAYARAN 3</div><div class="go">Pelayaran Sailing Experience</div></div>
+    <div class="gitem" onclick="openModal('img','JALINAN KASIH 8.0.jpeg','Jalinan Kasih 8.0')"><img src="JALINAN KASIH 8.0.jpeg" onerror="this.style.display='none'"><div class="gph"><span>&#129309;</span>JALINAN KASIH</div><div class="go">Jalinan Kasih 8.0 Outreach</div></div>
+    <div class="gitem" onclick="openModal('img','SENIROS JUNIORS.jpeg','Seniors &amp; Juniors')"><img src="SENIROS JUNIORS.jpeg" onerror="this.style.display='none'"><div class="gph"><span>&#127881;</span>SENIORS &amp; JUNIORS</div><div class="go">Seniors &amp; Juniors Campus Event</div></div>
+    <div class="gitem" onclick="openModal('img','AI WORKSHOP.jpeg','MOSTI AI4Belia')"><img src="AI WORKSHOP.jpeg" onerror="this.style.display='none'"><div class="gph"><span>&#129302;</span>AI WORKSHOP</div><div class="go">MOSTI AI4Belia AI Workshop</div></div>
+    <div class="gitem" onclick="openModal('img','ANUGERAH CEMERLANG.jpeg','Anugerah Cemerlang')"><img src="ANUGERAH CEMERLANG.jpeg" onerror="this.style.display='none'"><div class="gph"><span>&#127942;</span>ANUGERAH</div><div class="go">Anugerah Cemerlang Academic Excellence</div></div>
+    <div class="gitem" onclick="openModal('img','KRK CLASS.jpeg','KRK Class')"><img src="KRK CLASS.jpeg" onerror="this.style.display='none'"><div class="gph"><span>&#128218;</span>KRK CLASS</div><div class="go">KRK Class Academic Session</div></div>
+    <div class="gitem" onclick="openModal('img','KRK CLASS 2.jpeg','KRK Class 2')"><img src="KRK CLASS 2.jpeg" onerror="this.style.display='none'"><div class="gph"><span>&#128218;</span>KRK CLASS 2</div><div class="go">KRK Class 2 Academic Session</div></div>
+    <div class="gitem" onclick="openModal('img','KIAR CLASS.jpeg','KIAR Class')"><img src="KIAR CLASS.jpeg" onerror="this.style.display='none'"><div class="gph"><span>&#128214;</span>KIAR CLASS</div><div class="go">KIAR Class Academic Session</div></div>
+    <div class="gitem" onclick="openModal('img','MATHS CLASS.jpeg','Maths Class')"><img src="MATHS CLASS.jpeg" onerror="this.style.display='none'"><div class="gph"><span>&#128290;</span>MATHS CLASS</div><div class="go">Maths Class Academic Session</div></div>
+    <div class="gitem" onclick="openModal('img','WATER SPLASH.jpeg','Water Splash')"><img src="WATER SPLASH.jpeg" onerror="this.style.display='none'"><div class="gph"><span>&#128166;</span>WATER SPLASH</div><div class="go">Water Splash Campus Event</div></div>
+    <div class="gitem" style="background:rgba(26,115,232,0.04);border:1px dashed rgba(26,115,232,0.2)"><div class="gph" style="color:rgba(26,115,232,0.4)"><span style="font-size:1.2rem">&#128205;</span>Place images in same folder as HTML file</div></div>
+  </div>
+</div>
+<div class="scene-num">08 / 11 &mdash; GALLERY</div>
+</section>
+
+<!-- 8. CONTACT -->
+<section class="scene scene-8" id="scene-8">
+<div class="scanline"></div>
+<div class="scene-content">
+  <div class="section-tag reveal">CONTACT &amp; CONNECT</div>
+  <div class="contact-layout">
+    <div>
+      <h2 class="reveal" style="transition-delay:0.1s;font-size:clamp(1.8rem,3vw,3rem);font-weight:900;line-height:1.05;color:var(--text)">Let's Build<br><span style="color:var(--blue)">Secure Systems</span><br>Together.</h2>
+      <div class="hdivider reveal" style="transition-delay:0.2s"></div>
+      <p class="reveal" style="transition-delay:0.25s;font-size:0.82rem;color:var(--dim);line-height:1.7;max-width:380px">Open to graduate roles, cybersecurity internships, SOC analyst positions, and professional collaborations across Malaysia and internationally.</p>
+      <div class="reveal" style="transition-delay:0.3s;margin-top:20px;display:flex;align-items:center;gap:10px">
+        <div style="width:8px;height:8px;border-radius:50%;background:var(--green);animation:blink 2s infinite"></div>
+        <span style="font-size:0.72rem;font-weight:800;color:var(--green);letter-spacing:1px">ACTIVELY SEEKING ROLES &mdash; 2026</span>
+      </div>
+    </div>
+    <div class="contact-items reveal-right" style="transition-delay:0.2s">
+      <div class="citem"><div class="citem-icon">&#128222;</div><div class="citem-text"><h4>Phone / WhatsApp</h4><a href="tel:+60122012026">+60 12-2012026</a></div></div>
+      <div class="citem"><div class="citem-icon">&#128231;</div><div class="citem-text"><h4>Email</h4><a href="mailto:thiruyinyang@gmail.com">thiruyinyang@gmail.com</a></div></div>
+      <div class="citem"><div class="citem-icon">&#128188;</div><div class="citem-text"><h4>LinkedIn</h4><a href="https://www.linkedin.com/in/thiru-lm-080a83271/" target="_blank">linkedin.com/in/thiru-lm</a></div></div>
+      <div class="citem"><div class="citem-icon">&#128205;</div><div class="citem-text"><h4>Location</h4><span>Batu Caves, Selangor, Malaysia</span></div></div>
+      <div class="citem"><div class="citem-icon">&#127891;</div><div class="citem-text"><h4>Institution</h4><span>UniSZA, Terengganu &middot; FIK &middot; 2026</span></div></div>
+    </div>
+  </div>
+</div>
+<div class="scene-num">09 / 11 &mdash; CONTACT</div>
+</section>
+
+<!-- 9. REFLECTION -->
+<section class="scene scene-9" id="scene-9">
+<div class="scanline"></div>
+<div class="scene-content">
+  <div class="section-tag reveal">SELF-REFLECTION &amp; ASSESSMENT</div>
+  <div class="reveal" style="transition-delay:0.1s;font-size:0.75rem;color:var(--dim);margin-bottom:16px">Honest, structured self-assessment of journey, strengths, and fit for a cybersecurity career</div>
+  <div class="reflect-grid">
+    <div class="rcard c reveal" style="transition-delay:0.1s"><div class="r-label">WHY CYBERSECURITY?</div><h3>Mission-Driven by Design</h3><p>Cybersecurity sits at the intersection of logic, creativity, and real-world consequence. Every vulnerability discovered is a threat averted. Every hardened system is a protected user. It matters.</p></div>
+    <div class="rcard g reveal" style="transition-delay:0.15s"><div class="r-label">VALUE I BRING</div><h3>Academic + Practical Dual Track</h3><p><strong>3.66 CGPA &middot; 4x Dean's List</strong> sustained high performance. <strong>6-month corporate IT internship</strong> at Kian Joo. <strong>FYP ethical hacking</strong> &mdash; full attack lifecycle with industry-standard tools.</p></div>
+    <div class="rcard a reveal" style="transition-delay:0.2s"><div class="r-label">HONEST SELF-ASSESSMENT</div><h3>Strengths &amp; Growth Areas</h3><p><strong>Strength:</strong> Analytical clarity under pressure &mdash; proven across 4 consecutive Dean's List semesters. <strong>Improving:</strong> Highly granular in analysis &mdash; managed with time-boxed sprints and pre-committed decisions.</p></div>
+    <div class="rcard r reveal" style="transition-delay:0.25s"><div class="r-label">GAP I ACKNOWLEDGE</div><h3>No Live SOC Experience Yet</h3><p>I have not worked inside a live enterprise SOC. Addressing this with Cisco certs, self-directed lab practice, real 6-month IT internship, and targeting entry-level SOC analyst roles to build that baseline.</p></div>
+    <div class="rcard p reveal" style="transition-delay:0.3s;grid-column:span 2"><div class="r-label">WHAT SETS ME APART</div><h3>The Combination Nobody Else Has</h3><p><strong>4x Dean's List</strong> + <strong>FYP ethical hacking award</strong> + <strong>real 6-month IT internship</strong> + <strong>Cisco certs</strong> + <strong>music production pattern recognition</strong> + <strong>multilingual (Tamil &middot; English &middot; BM)</strong> + <strong>leadership across Thaalam, Ketua Aras, Jalinan Kasih, Pelayaran</strong>. Theory and practice. Technical and human. That's the full package.</p></div>
+  </div>
+</div>
+<div class="scene-num">10 / 11 &mdash; REFLECTION</div>
+</section>
+
+<!-- 10. GOOGLE -->
+<section class="scene scene-google" id="scene-google">
+<div class="scanline"></div>
+<div class="scene-content google-content">
+  <div class="section-tag reveal">GOOGLE CAREER ASPIRATION</div>
+  <div class="google-grid">
+    <div class="reveal-left">
+      <!-- Google logo as inline SVG (bigger, no broken image) -->
+      <svg class="google-logo-svg" viewBox="0 0 272 92" xmlns="http://www.w3.org/2000/svg">
+        <path d="M115.75 47.18c0 12.77-9.99 22.18-22.25 22.18s-22.25-9.41-22.25-22.18C71.25 34.32 81.24 25 93.5 25s22.25 9.32 22.25 22.18zm-9.74 0c0-7.98-5.79-13.44-12.51-13.44S80.99 39.2 80.99 47.18c0 7.9 5.79 13.44 12.51 13.44s12.51-5.55 12.51-13.44z" fill="#EA4335"/>
+        <path d="M163.75 47.18c0 12.77-9.99 22.18-22.25 22.18s-22.25-9.41-22.25-22.18c0-12.85 9.99-22.18 22.25-22.18s22.25 9.32 22.25 22.18zm-9.74 0c0-7.98-5.79-13.44-12.51-13.44s-12.51 5.46-12.51 13.44c0 7.9 5.79 13.44 12.51 13.44s12.51-5.55 12.51-13.44z" fill="#FBBC05"/>
+        <path d="M209.75 26.34v39.82c0 16.38-9.66 23.07-21.08 23.07-10.75 0-17.22-7.19-19.66-13.07l8.48-3.53c1.51 3.61 5.21 7.87 11.17 7.87 7.31 0 11.84-4.51 11.84-13v-3.19h-.34c-2.18 2.69-6.38 5.04-11.68 5.04-11.09 0-21.25-9.66-21.25-22.09 0-12.52 10.16-22.26 21.25-22.26 5.29 0 9.49 2.35 11.68 4.96h.34v-3.61h9.25zm-8.56 20.92c0-7.81-5.21-13.52-11.84-13.52-6.72 0-12.35 5.71-12.35 13.52 0 7.73 5.63 13.36 12.35 13.36 6.63 0 11.84-5.63 11.84-13.36z" fill="#4285F4"/>
+        <path d="M225 3v65h-9.5V3h9.5z" fill="#34A853"/>
+        <path d="M262.02 54.48l7.56 5.04c-2.44 3.61-8.32 9.83-18.48 9.83-12.6 0-22.01-9.74-22.01-22.18 0-13.19 9.49-22.18 20.92-22.18 11.51 0 17.14 9.16 18.98 14.11l1.01 2.52-29.65 12.28c2.27 4.45 5.8 6.72 10.75 6.72 4.96 0 8.4-2.44 10.92-6.14zm-23.27-7.98l19.82-8.23c-1.09-2.77-4.37-4.7-8.23-4.7-4.95 0-11.84 4.37-11.59 12.93z" fill="#EA4335"/>
+        <path d="M35.29 41.41V32h31.91c.31 1.64.47 3.58.47 5.68 0 7.06-1.93 15.79-8.15 22.01-6.05 6.3-13.78 9.66-24.02 9.66C16.32 69.35.36 53.89.36 34.77.36 15.65 16.32.19 35.5.19c10.5 0 17.98 4.12 23.6 9.49l-6.64 6.64c-4.03-3.78-9.49-6.72-16.97-6.72-13.86 0-24.7 11.17-24.7 25.03 0 13.86 10.84 25.03 24.7 25.03 8.99 0 14.11-3.61 17.39-6.89 2.66-2.66 4.41-6.46 5.1-11.65l-22.49.09z" fill="#4285F4"/>
+      </svg>
+
+      <h1 class="google-title">Why Google?</h1>
+      <div class="hdivider"></div>
+      <p class="google-description">Google inspires innovation, creativity, and global impact. The company focuses on solving real-world problems through technology, cybersecurity, cloud computing, and artificial intelligence. I am motivated by Google's culture of continuous learning, teamwork, and mission-driven innovation.</p>
+      <div class="hero-chips">
+        <span class="chip c">&#9729; Google Cloud</span>
+        <span class="chip g">&#128737; Cybersecurity</span>
+        <span class="chip a">&#129302; AI Innovation</span>
+        <span class="chip">&#127758; Global Impact</span>
+      </div>
+    </div>
+    <div class="reveal-right">
+      <div class="google-card">
+        <div class="google-card-tag">&#127757; MISSION DRIVEN</div>
+        <h3>Organize the world's information</h3>
+        <p>Google's mission motivates me because it combines innovation, accessibility, and technology to help billions of people globally.</p>
+      </div>
+      <div class="google-card">
+        <div class="google-card-tag">&#127919; WHY TARGET GOOGLE</div>
+        <ul class="google-list">
+          <li>Global technology leader</li>
+          <li>Strong cybersecurity ecosystem</li>
+          <li>Innovation-focused culture</li>
+          <li>Opportunities for growth and learning</li>
+          <li>Exposure to large-scale infrastructure</li>
+        </ul>
+      </div>
+      <div class="google-card">
+        <div class="google-card-tag">&#128640; GROWTH AREAS</div>
+        <div class="hero-chips">
+          <span class="chip c">Cloud Security</span>
+          <span class="chip g">AI Security</span>
+          <span class="chip a">Threat Intelligence</span>
+          <span class="chip">SOC Operations</span>
+          <span class="chip">Google Cloud</span>
+          <span class="chip">Cyber Defense</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="scene-num">11 / 11 &mdash; GOOGLE</div>
+</section>
+
+</div><!-- end scroll-root -->
+
+<script>
+// PARTICLE BG
+const canvas = document.getElementById('bg-canvas');
+const ctx = canvas.getContext('2d');
+let W, H;
+function resize(){ W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+resize(); window.addEventListener('resize', resize);
+const particles = Array.from({length:70}, ()=>({x:Math.random()*window.innerWidth,y:Math.random()*window.innerHeight,r:Math.random()*1.5+0.3,a:Math.random(),da:(Math.random()*0.004+0.002)*(Math.random()>0.5?1:-1),vx:(Math.random()-0.5)*0.1,vy:(Math.random()-0.5)*0.1}));
+function drawParticles(){
+  ctx.clearRect(0,0,W,H);
+  particles.forEach(p=>{
+    p.a+=p.da; if(p.a>1||p.a<0) p.da*=-1;
+    p.x+=p.vx; p.y+=p.vy;
+    if(p.x<0) p.x=W; if(p.x>W) p.x=0; if(p.y<0) p.y=H; if(p.y>H) p.y=0;
+    ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(26,115,232,${p.a*0.25})`; ctx.fill();
+  }); requestAnimationFrame(drawParticles);
+}
+drawParticles();
+
+// MUSIC
+const audio = document.getElementById('bg-music');
+const btn = document.getElementById('music-btn');
+const wave = document.getElementById('music-wave');
+let playing = false;
+function toggleMusic(){
+  if(playing){ audio.pause(); btn.innerHTML='&#9654;'; wave.classList.add('paused'); playing=false; }
+  else{ audio.play().catch(()=>{}); btn.innerHTML='&#9646;&#9646;'; wave.classList.remove('paused'); playing=true; }
+}
+
+// SCROLL & REVEAL
+const scrollRoot = document.getElementById('scroll-root');
+const scenes = document.querySelectorAll('.scene');
+const dots = document.querySelectorAll('.dot');
+let currentScene = 0;
+function activateScene(idx){
+  currentScene=idx;
+  dots.forEach((d,i)=>d.classList.toggle('active',i===idx));
+  const s=scenes[idx];
+  s.querySelectorAll('.reveal,.reveal-left,.reveal-right').forEach(el=>{ el.classList.remove('in'); void el.offsetWidth; el.classList.add('in'); });
+  s.querySelectorAll('.sbar-fill[data-w]').forEach(el=>{ el.style.width='0'; setTimeout(()=>{ el.style.width=el.getAttribute('data-w')+'%'; },200); });
+}
+function goTo(n){ scenes[n].scrollIntoView({behavior:'smooth'}); }
+const observer = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{ if(e.isIntersecting&&e.intersectionRatio>0.5){ const idx=Array.from(scenes).indexOf(e.target); if(idx!==-1) activateScene(idx); } });
+},{threshold:0.5});
+scenes.forEach(s=>observer.observe(s));
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'||e.key==='ArrowRight') goTo(Math.min(currentScene+1,scenes.length-1));
+  if(e.key==='ArrowUp'||e.key==='ArrowLeft') goTo(Math.max(currentScene-1,0));
+});
+setTimeout(()=>activateScene(0),100);
+
+// MODAL
+function openModal(type,src,title){
+  document.getElementById('modal-title').textContent=title;
+  const body=document.getElementById('modal-body');
+  if(type==='pdf'){ body.innerHTML=`<embed src="${src}" type="application/pdf" style="width:100%;height:500px;border:none;">`; }
+  else{ body.innerHTML=`<img src="${src}" alt="${title}" style="max-width:100%;max-height:80vh;object-fit:contain;">`; }
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal(){ document.getElementById('modal').classList.remove('open'); setTimeout(()=>{document.getElementById('modal-body').innerHTML='';},300); }
+function closeModalOutside(e){ if(e.target===document.getElementById('modal')) closeModal(); }
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeModal(); });
+</script>
+</body>
+</html>
